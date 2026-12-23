@@ -45,11 +45,6 @@ h3{margin:.75rem 0 0;font-size:1.05rem;line-height:1.3}
 #cards p{margin:.25rem 0;font-size:.9rem;flex:1}
 #cards strong{margin-bottom:.6rem}
 @media(max-width:600px){#cards{grid-template-columns:1fr 1fr}#cards .button{padding:.75rem .4rem}nav{width:100%;justify-content:space-between;gap:.5rem}}
-#days,#hours{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
-#days button,#hours button{flex:1 0 7.5rem;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--cream);color:var(--ink);font:400 .85rem Figtree,sans-serif;cursor:pointer}
-#days button:disabled,#hours button:disabled{background:var(--line);opacity:.7;cursor:default}
-#days button[aria-pressed=true],#hours button[aria-pressed=true]{background:var(--ink);color:#fff}
-#days{max-height:16rem;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:.5rem}
 #logo{width:36px;height:36px;object-fit:contain}
 .hero{background:linear-gradient(#e8d8c4d9,#e8d8c4d9),url(images/banner.jpg) center/cover var(--blush)}
@@ -62,3 +57,53 @@ h3{margin:.75rem 0 0;font-size:1.05rem;line-height:1.3}
 h2 em{color:var(--accent)}
 #about,#work,#cancel{background:var(--blush)}
 #book{background:var(--paper)}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:26rem;margin:0 auto 1rem;padding:.75rem;background:var(--cream);border:1px solid var(--line);border-radius:8px;text-align:center}
+#hours{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-bottom:1rem}
+#days button,#hours button{min-height:40px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--cream);color:var(--ink);font:600 .9rem Figtree,sans-serif;cursor:pointer}
+#hours button{flex:0 0 5rem}
+#days button:disabled,#hours button:disabled{border-color:transparent;background:none;color:#8a7768;cursor:default}
+#days .partial{background:#efc4b4}
+#days .full,#hours .full,#days .full:disabled,#hours .full:disabled{background:#b5432f;color:#fff}
+#days button[aria-pressed=true],#hours button[aria-pressed=true]{background:var(--accent);color:#fff}
+.month,.legend{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.month strong{color:var(--accent);text-transform:capitalize}
+#days .month button{width:44px;font-size:1.3rem}
+.weekday{font-size:.8rem;color:var(--accent)}
+.legend{justify-content:center;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 0;font-size:.8rem}
+.legend span{padding:.1rem .6rem;border:1px solid var(--line);border-radius:4px}
+.legend .full{background:#b5432f;color:#fff}.legend .partial{background:#efc4b4}
+#cards article{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:.6rem .6rem .8rem}
+#cards article:nth-child(6n+1){--polish:#8c2f5c}
+#cards article:nth-child(6n+2){--polish:#b5432f}
+#cards article:nth-child(6n+3){--polish:#d8958f}
+#cards article:nth-child(6n+4){--polish:#6d3b7a}
+#cards article:nth-child(6n+5){--polish:#b8876b}
+#cards article:nth-child(6n){--polish:#c2477a}
+.photo{position:relative;border-radius:10px}
+.photo::before{content:"";position:absolute;left:33%;top:18%;width:34%;height:64%;border-radius:50% 50% 45% 45%/38% 38% 18% 18%;background:linear-gradient(105deg,#fff6 12%,#fff0 40%),var(--polish);transform:rotate(8deg)}
+.photo img{position:relative;z-index:1}
+.photo::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(110deg,#fff0 35%,#fff9 50%,#fff0 65%);transform:translateX(-101%)}
+@media(prefers-reduced-motion:no-preference){
+.hero>*{animation:rise .8s ease-out both}
+.hero p{animation-delay:.2s}
+.hero .button{animation-delay:.4s}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s,transform .7s}
+.reveal.seen{opacity:1;transform:none}
+.button{transition:transform .2s}
+.button:active{transform:scale(.95)}
+#cards article{transition:translate .25s,box-shadow .25s}
+.photo::before,.photo img{transition:transform .4s}
+.seen #cards article{animation:pop .6s ease-out both;animation-delay:calc(var(--i)*.1s)}
+.seen .photo::after{animation:shine 1.1s ease-in-out both;animation-delay:calc(var(--i)*.1s + .5s)}
+#cards article:active{translate:0 -3px}
+#cards article:active .photo::before{transform:rotate(-8deg) scale(1.08)}
+@media(hover:hover){
+.button:hover{transform:translateY(-3px)}
+#cards article:hover{translate:0 -8px;box-shadow:0 12px 24px #33241f26}
+#cards article:hover img{transform:scale(1.08)}
+#cards article:hover .photo::before{transform:rotate(-8deg) scale(1.1)}
+}
+}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes shine{to{transform:translateX(101%)}}

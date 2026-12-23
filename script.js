@@ -14,8 +14,9 @@ SALON.services.forEach(s => $("service").add(new Option(s.name)));
 function showServices(category) {
   $("cards").replaceChildren(...SALON.services
     .filter(s => category === "Toate" || s.category === category)
-    .map(s => {
+    .map((s, n) => {
       const card = document.createElement("article");
+      card.style.setProperty("--i", n); // cardurile apar pe rând
       card.innerHTML = `<div class="photo"><img src="${s.photo}" alt="${s.name}" loading="lazy"></div>
         <h3>${s.name}</h3><p>${s.details}</p><strong>${s.price}</strong>
         <a class="button" href="#book">Programează</a>`;
@@ -48,7 +49,7 @@ SALON.photos.forEach((p, i) => {
   $("gallery").append(item);
 });
 
-let plan = { busy: {}, open: 9, close: 18, closed: [0], days: 28 }, day = "";
+let plan = { busy: {}, open: 9, close: 18, closed: [0], months: 4 }, day = "";
 const iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const length = () => SALON.services.find(s => s.name === $("service").value).hours;
 
@@ -57,7 +58,7 @@ function freeHours(date) {
   for (let h = plan.open; h < plan.close; h++) {
     let free = h + length() <= plan.close && !(date === iso(now) && h <= now.getHours());
     for (let i = h; i < h + length(); i++) if (busy.includes(i)) free = false;
-    list.push({ h, free });
+    list.push({ h, free, booked: busy.includes(h) });
   }
   return list;
 }
@@ -72,23 +73,50 @@ function slot(text, enabled, pressed, click) {
   return b;
 }
 
+let month = 0; // 0 = luna curentă
+
 function draw() {
   $("time").value = $("date").value = $("chosen").textContent = "";
-  $("days").replaceChildren(...Array.from({ length: plan.days }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() + i);
-    const key = iso(d), closed = plan.closed.includes(d.getDay());
-    const open = !closed && freeHours(key).some(x => x.free);
-    const label = d.toLocaleDateString("ro-RO", { weekday: "short", day: "numeric", month: "short" });
-    return slot(label + (closed ? " · închis" : open ? " · liber" : " · ocupat"), open, key === day, () => { day = key; draw(); });
-  }));
-  $("hours").replaceChildren(...(day ? freeHours(day) : []).map(({ h, free }) => {
-    const b = slot(h + ":00" + (free ? "" : " · indisponibil"), free, false, () => {
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const last = new Date(today);
+  last.setMonth(last.getMonth() + (plan.months || 4));
+  const months = (last.getFullYear() - today.getFullYear()) * 12 + last.getMonth() - today.getMonth();
+  const first = new Date(today.getFullYear(), today.getMonth() + month, 1, 12);
+  const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const el = (tag, text, cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+  const arrow = (text, label, step, enabled) => {
+    const b = slot(text, enabled, false, () => { month += step; day = ""; draw(); });
+    b.setAttribute("aria-label", label);
+    return b;
+  };
+  const head = el("div", "", "month");
+  head.append(arrow("‹", "Luna anterioară", -1, month > 0),
+    el("strong", first.toLocaleDateString("ro-RO", { month: "long", year: "numeric" })),
+    arrow("›", "Luna următoare", 1, month < months));
+  const cells = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"].map(n => el("span", n, "weekday"));
+  for (let i = 0; i < (first.getDay() + 6) % 7; i++) cells.push(el("span", ""));
+  for (let n = 1; n <= count; n++) {
+    const d = new Date(first.getFullYear(), first.getMonth(), n, 12), key = iso(d);
+    const inRange = d >= today && d <= last && !plan.closed.includes(d.getDay());
+    const hours = inRange ? freeHours(key) : [];
+    const open = hours.some(x => x.free), booked = hours.some(x => x.booked);
+    const b = slot(n, open, key === day, () => { day = key; draw(); });
+    b.className = booked ? (open ? "partial" : "full") : "";
+    b.setAttribute("aria-label", n + (!open ? (booked ? ", ocupat" : ", indisponibil") : booked ? ", parțial ocupat" : ", liber"));
+    cells.push(b);
+  }
+  const legend = el("p", "", "legend");
+  legend.append(el("span", "Ocupat", "full"), el("span", "Parțial ocupat", "partial"), el("span", "Liber"));
+  $("days").replaceChildren(head, ...cells, legend);
+  $("hours").replaceChildren(...(day ? freeHours(day) : []).map(({ h, free, booked }) => {
+    const b = slot(h + ":00", free, false, () => {
       $("date").value = day;
       $("time").value = h + ":00";
       $("chosen").textContent = "Ai ales " + day.split("-").reverse().join(".") + ", ora " + h + ":00.";
       [...$("hours").children].forEach(x => x.setAttribute("aria-pressed", x === b));
     });
+    if (booked) b.className = "full";
     return b;
   }));
 }
@@ -105,7 +133,7 @@ async function load() {
     plan = data;
     draw();
   } catch {
-    $("days").textContent = "Calendarul nu poate fi încărcat. Te rugăm să suni la " + SALON.phone + ".";
+    $("chosen").textContent = "Calendarul nu poate fi încărcat. Te rugăm să suni la " + SALON.phone + ".";
   }
 }
 
@@ -146,3 +174,16 @@ $("cancelForm").onsubmit = e => {
 };
 
 load();
+
+// Secțiunile apar ușor când ajungi la ele.
+if ("IntersectionObserver" in window) {
+  const watcher = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("seen");
+    watcher.unobserve(entry.target);
+  }));
+  document.querySelectorAll("main section:not(.hero)").forEach(section => {
+    section.classList.add("reveal");
+    watcher.observe(section);
+  });
+}

@@ -1,7 +1,7 @@
 // Se lipește în Google Apps Script (deschis dintr-un Google Sheet).
 const OWNER_EMAIL = "salon@example.com";
 const OPEN = 9, CLOSE = 18, CLOSED_DAYS = [0]; // 0 = duminică
-const DAYS = 28, ZONE = "Europe/Bucharest";
+const MONTHS = 4, ZONE = "Europe/Bucharest";
 const HEAD = ["Primit", "Cod", "Nume", "Telefon", "E-mail", "Serviciu", "Ziua", "Ora", "Durata", "Observații"];
 
 function sheet() {
@@ -23,7 +23,7 @@ const now = () => Utilities.formatDate(new Date(), ZONE, "yyyy-MM-dd HH");
 function doGet() {
   const busy = {};
   rows().forEach(r => { if (r[6] >= now().slice(0, 10)) busy[r[6]] = (busy[r[6]] || []).concat(hoursOf(r)); });
-  return json({ ok: true, busy, open: OPEN, close: CLOSE, closed: CLOSED_DAYS, days: DAYS });
+  return json({ ok: true, busy, open: OPEN, close: CLOSE, closed: CLOSED_DAYS, months: MONTHS });
 }
 
 // Parola se pune în Project Settings > Script properties (ADMIN_PASSWORD), nu în acest fișier.
@@ -59,7 +59,9 @@ function doPost(e) {
 function book(d) {
   const start = parseInt(d.time, 10), length = Math.min(Math.max(parseInt(d.hours, 10) || 1, 1), 4);
   const day = new Date(d.date + "T12:00:00Z");
-  const last = Utilities.formatDate(new Date(Date.now() + DAYS * 864e5), ZONE, "yyyy-MM-dd");
+  const limit = new Date();
+  limit.setMonth(limit.getMonth() + MONTHS);
+  const last = Utilities.formatDate(limit, ZONE, "yyyy-MM-dd");
   if (d.website || !d.name || digits(d.phone).length < 9 || !/^\d{4}-\d\d-\d\d$/.test(d.date) ||
       isNaN(day) || d.date > last || CLOSED_DAYS.includes(day.getUTCDay()) ||
       !(start >= OPEN && start + length <= CLOSE) ||
