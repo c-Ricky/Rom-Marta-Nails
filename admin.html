@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Programări | Rom Marta Nails</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section>
+  <h1>Programări</h1>
+  <form id="login">
+    <label>Parola<input id="password" type="password" required autocomplete="current-password"></label>
+    <button class="button wide">Arată programările</button>
+  </form>
+  <p id="status" role="status"></p>
+  <div id="list"></div>
+</section>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+function add(parent, tag, text) {
+  const el = parent.appendChild(document.createElement(tag));
+  el.textContent = text; // textul clienților nu este interpretat ca HTML
+  return el;
+}
+
+async function load(action, code = "") {
+  $("status").textContent = "Se încarcă…";
+  try {
+    const body = new URLSearchParams({ action, code, password: $("password").value });
+    const data = await (await fetch(SALON.bookingUrl, { method: "POST", body })).json();
+    $("list").replaceChildren();
+    if (!data.ok) return void ($("status").textContent = "Parolă greșită.");
+    $("status").textContent = data.list.length ? "Programări viitoare: " + data.list.length : "Nu există programări viitoare.";
+    data.list.forEach(([, id, name, phone, email, service, date, time, hours, notes]) => {
+      const card = add($("list"), "article", "");
+      add(card, "h3", date.split("-").reverse().join(".") + ", ora " + time + " (" + hours + " h)");
+      add(card, "p", name + (service ? ", " + service : ""));
+      if (phone) add(add(card, "p", ""), "a", phone).href = "tel:" + phone.replace(/\s/g, "");
+      if (email) add(card, "p", email);
+      if (notes) add(card, "p", notes);
+      if (id) {
+        const b = add(card, "button", "Șterge programarea");
+        b.className = "button";
+        b.onclick = () => confirm("Ștergi programarea pentru " + name + "?") && load("delete", id);
+      }
+    });
+  } catch {
+    $("status").textContent = "Programările nu pot fi încărcate. Încearcă din nou.";
+  }
+}
+
+$("login").onsubmit = e => {
+  e.preventDefault();
+  load("admin");
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+Pune aici before-1.jpg, after-1.jpg, before-2.jpg, after-2.jpg.
+Fotografii servicii (pătrate): serviciu-1.jpg până la serviciu-6.jpg.
+Logo: logo.png. Banner (lat): banner.jpg. Proprietara: proprietara.jpg.

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rom Marta Nails</title>
+<meta name="description" content="Salonul Rom Marta Nails. Vezi lucrările noastre și cere o programare online.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="bar">Programări online. Te sunăm pentru confirmare.</p>
+<header>
+  <a class="brand" href="#top"><img id="logo" src="images/logo.png" alt="" onerror="this.remove()">Rom Marta Nails</a>
+  <nav><a href="#services">Servicii</a><a href="#work">Lucrări</a><a href="#book">Programare</a><a href="#contact">Contact</a></nav>
+</header>
+<main id="top">
+  <section class="hero">
+    <h1>Rom Marta Nails</h1>
+    <p>Manichiură și pedichiură cu programare. Alege o zi, iar noi te sunăm să confirmăm ora.</p>
+    <a class="button" href="#book">Cere o programare</a>
+  </section>
+
+  <section id="about">
+    <img src="images/proprietara.jpg" alt="Proprietara salonului Rom Marta Nails" onerror="this.remove()">
+    <div>
+      <h2>Despre <em>mine</em></h2>
+      <p>Aici va apărea povestea proprietarei: numele, experiența și ce îi place să lucreze.</p>
+    </div>
+  </section>
+
+  <section id="services">
+    <h2>Serviciile <em>noastre</em></h2>
+    <div id="tabs" role="group" aria-label="Categorii de servicii"></div>
+    <div id="cards"></div>
+  </section>
+
+  <section id="work">
+    <h2>Înainte și după</h2>
+    <p>Trage de cursorul de sub fiecare fotografie ca să compari.</p>
+    <div id="gallery"></div>
+  </section>
+
+  <section id="book">
+    <h2>Cere o programare</h2>
+    <form id="form">
+      <label>Numele tău<input name="name" required maxlength="80" autocomplete="name"></label>
+      <label>Telefon<input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+      <label>E-mail (opțional)<input name="email" type="email" maxlength="100" autocomplete="email"></label>
+      <label>Serviciu<select name="service" id="service" required></select></label>
+      <div class="wide">
+        <p><strong>Alege ziua și ora</strong></p>
+        <div id="days"></div>
+        <div id="hours"></div>
+        <p id="chosen" role="status"></p>
+        <input type="hidden" name="date" id="date"><input type="hidden" name="time" id="time">
+      </div>
+      <label class="wide">Observații<textarea name="notes" rows="3" maxlength="500"></textarea></label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="wide small">Folosim aceste date doar pentru programare. Contactează-ne dacă dorești să le ștergem.</p>
+      <button class="button wide">Trimite cererea</button>
+      <p class="wide" id="status" role="status"></p>
+    </form>
+  </section>
+
+  <section id="cancel">
+    <h2>Anulează o programare</h2>
+    <form id="cancelForm">
+      <label>Codul programării<input name="code" required maxlength="8"></label>
+      <label>Telefonul folosit la programare<input name="phone" type="tel" required></label>
+      <button class="button wide">Anulează programarea</button>
+      <p class="wide" id="cancelStatus" role="status"></p>
+    </form>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p><a id="phone"></a></p>
+    <p><a id="email"></a></p>
+    <p><a id="address" target="_blank" rel="noopener"></a></p>
+    <p><a id="facebook" target="_blank" rel="noopener">Rom Marta Nails pe Facebook</a></p>
+  </section>
+</main>
+<footer>Rom Marta Nails</footer>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
